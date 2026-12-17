@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="500" viewBox="295 142 499 486" role="img" aria-labelledby="title desc">
+  <title id="title">LYRA symbol</title>
+  <desc id="desc">Minimal cream audio waveform symbol with an abstract central play-like form on a transparent background.</desc>
+  <g fill="#F5F0E7">
+    <rect x="315" y="354" width="42" height="112" rx="21"/>
+    <rect x="389" y="292" width="44" height="236" rx="22"/>
+    <path d="M472 196 C472 177 487 162 506 162 L520 162 C539 162 554 177 554 196 L554 386 C554 417 570 443 597 458 L681 505 C698 515 697 537 680 546 L579 601 C529 628 472 592 472 533 Z"/>
+    <rect x="588" y="253" width="43" height="194" rx="21.5"/>
+    <rect x="660" y="315" width="43" height="168" rx="21.5"/>
+    <rect x="732" y="366" width="42" height="116" rx="21"/>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="design/lyra_logo.svg" alt="LYRA logo" width="136" />
+<img src="design/lyra_symbol.svg" alt="LYRA logo" width="112" />
 
 # LYRA
 
@@ -15,10 +15,10 @@
 LYRA is a native Android music player that brings Spotify, YouTube Music, and your local audio together in one listening experience.
 
 <p>
-  <img src="https://img.shields.io/badge/Android-8.0%2B-D0A96E?style=flat-square&logo=android&logoColor=08090F&labelColor=14161D" alt="Android 8.0+" />
-  <img src="https://img.shields.io/badge/License-GPL--3.0-D0A96E?style=flat-square&labelColor=14161D" alt="GPL-3.0 License" />
+  <img src="https://img.shields.io/badge/Android-8.0%2B-9A7336?style=for-the-badge&logo=android&logoColor=F5F0E7&labelColor=14161D" alt="Android 8.0+" />
+  <img src="https://img.shields.io/badge/License-GPL--3.0-9A7336?style=for-the-badge&labelColor=14161D" alt="GPL-3.0 License" />
   <a href="https://github.com/kshitij5228/Lyra/releases">
-    <img src="https://img.shields.io/badge/Releases-GitHub-D0A96E?style=flat-square&logo=github&logoColor=F5F0E7&labelColor=14161D" alt="GitHub Releases" />
+    <img src="https://img.shields.io/badge/Releases-v1.3.1-9A7336?style=for-the-badge&logo=github&logoColor=F5F0E7&labelColor=14161D" alt="GitHub Releases" />
   </a>
 </p>
 
@@ -152,10 +152,8 @@ Android's **Google Play Protect** may check newly downloaded APKs before install
 Enjoying LYRA? Support its independent development. Your support helps keep the project growing.
 
 <a href="https://buymeacoffee.com/kshitij5228">
-  <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20LYRA-D0A96E?style=for-the-badge&logo=buymeacoffee&logoColor=08090F&labelColor=14161D" alt="Buy Me a Coffee" />
+  <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="48" />
 </a>
-
-Direct link: [buymeacoffee.com/kshitij5228](https://buymeacoffee.com/kshitij5228)
 
 ---
 
