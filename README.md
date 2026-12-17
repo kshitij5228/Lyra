@@ -125,9 +125,9 @@ When your Spotify account is connected to LYRA, playlists you create through LYR
 
 ## Download LYRA
 
-> **Current Release Status:** An official installable APK release is **not yet published** on GitHub Releases. Once published, official builds will appear on the [LYRA GitHub Releases page](https://github.com/kshitij5228/Lyra/releases).
+> **Latest Release:** **LYRA v1.3.1** is now available on [GitHub Releases](https://github.com/kshitij5228/Lyra/releases/tag/v1.3.1) (`LYRA-v1.3.1.apk`).
 
-### How to Install an Official Release (Once Available)
+### How to Install
 
 1. Open the [LYRA GitHub Releases](https://github.com/kshitij5228/Lyra/releases) page on your Android phone and select the latest stable release.
 2. Expand the **Assets** section and download the `.apk` file (for example, `LYRA-v*.apk`).
