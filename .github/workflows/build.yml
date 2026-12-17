@@ -42,11 +42,11 @@ jobs:
 
       # Compiles the app and runs the JVM unit tests.
       - name: Build and test
-        run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
+        run: bash ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
 
       # Runs Android Lint in a clean JVM pass so K2 UAST reporting does not share Dex/test heap.
       - name: Run Android Lint
-        run: ./gradlew --no-daemon :app:lintDebug
+        run: bash ./gradlew --no-daemon :app:lintDebug
 
       - name: Upload test and lint reports
         if: always()
