@@ -78,9 +78,10 @@ internal class SignedUpdateManifestVerifier(
         require(assetUrl == expectedAssetUrl && isTrustedAssetUrl(assetUrl)) { "APK URL mismatch" }
         require(digest.matches(Regex("[0-9a-f]{64}"))) { "Invalid APK checksum" }
         require(apkSize in 1..MAX_APK_BYTES) { "Invalid APK size" }
-        require(issuedAt in 1..(now + CLOCK_SKEW_SECONDS)) { "Invalid issue time" }
-        require(expiresAt > now && expiresAt > issuedAt && expiresAt - issuedAt <= MAX_METADATA_LIFETIME_SECONDS) {
-            "Expired or overlong metadata"
+        val maxIssuedAt = if (now <= Long.MAX_VALUE - CLOCK_SKEW_SECONDS) now + CLOCK_SKEW_SECONDS else Long.MAX_VALUE
+        require(issuedAt in 1L..maxIssuedAt) { "Invalid issue time" }
+        require(expiresAt > now && expiresAt > issuedAt && expiresAt <= MAX_EXPIRES_AT_EPOCH_SECONDS) {
+            "Expired or invalid expiry metadata"
         }
         val notes = root.getString("releaseNotes")
         require(notes.toByteArray(Charsets.UTF_8).size <= MAX_NOTES_BYTES) { "Release notes too large" }
@@ -116,7 +117,7 @@ internal class SignedUpdateManifestVerifier(
         private const val MAX_NOTES_BYTES = 32 * 1024
         private const val MAX_APK_BYTES = 512L * 1024 * 1024
         private const val CLOCK_SKEW_SECONDS = 300L
-        private const val MAX_METADATA_LIFETIME_SECONDS = 30L * 24 * 60 * 60
+        private const val MAX_EXPIRES_AT_EPOCH_SECONDS = 253_402_300_799L // 9999-12-31 23:59:59 UTC
     }
 }
 
