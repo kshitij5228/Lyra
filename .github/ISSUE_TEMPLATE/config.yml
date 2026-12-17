@@ -1,0 +1,9 @@
+# Replace <GITHUB_REPOSITORY_URL_PENDING> with the public GitHub repository URL before publishing.
+blank_issues_enabled: false
+contact_links:
+  - name: Security policy
+    url: https://github.com/<GITHUB_REPOSITORY_URL_PENDING>/security/advisories/new
+    about: Placeholder (<GITHUB_REPOSITORY_URL_PENDING>): report security vulnerabilities privately via GitHub Security.
+  - name: Protocol notes
+    url: https://github.com/<GITHUB_REPOSITORY_URL_PENDING>/tree/main/protocol
+    about: Placeholder (<GITHUB_REPOSITORY_URL_PENDING>): inspect documented protocol notes in /protocol/.

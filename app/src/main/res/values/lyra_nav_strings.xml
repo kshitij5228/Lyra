@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lyra_nav_listen">Listen</string>
+    <string name="lyra_nav_discover">Discover</string>
+    <string name="lyra_nav_search">Search</string>
+    <string name="lyra_nav_jam">Jam</string>
+    <string name="lyra_nav_shelf">Shelf</string>
+    <string name="lyra_discover_music">Catalog</string>
+    <string name="lyra_discover_podcasts">Podcasts</string>
+    <string name="lyra_mini_open_player">Expand player</string>
+    <string name="lyra_mini_play">Play</string>
+    <string name="lyra_mini_pause">Pause</string>
+    <string name="lyra_mini_previous">Previous track</string>
+    <string name="lyra_mini_next">Next track</string>
+    <string name="lyra_status_offline">OFFLINE</string>
+    <string name="lyra_status_studio">STUDIO</string>
+</resources>

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- Navigation -->
+    <string name="lyra_nav_listen">सुनें</string>
+    <string name="lyra_nav_discover">खोजें</string>
+    <string name="lyra_nav_search">सर्च</string>
+    <string name="lyra_nav_jam">जैम</string>
+    <string name="lyra_nav_shelf">लाइब्रेरी</string>
+    <string name="lyra_discover_music">कैटलॉग</string>
+    <string name="lyra_discover_podcasts">पॉडकास्ट</string>
+
+    <!-- Listen & Greetings -->
+    <string name="lyra_greeting_morning">सुप्रभात,</string>
+    <string name="lyra_greeting_afternoon">नमस्कार,</string>
+    <string name="lyra_greeting_evening">शुभ संध्या,</string>
+    <string name="lyra_greeting_night">शुभ रात्रि,</string>
+    <string name="lyra_greeting_subtitle">आपका म्यूज़िक स्टूडियो</string>
+    <string name="lyra_listen_moods_and_mixes">मूड और मिक्स</string>
+    <string name="lyra_listen_artist_spotlight">पसंदीदा कलाकार</string>
+
+    <!-- Search -->
+    <string name="lyra_search_cancel">रद्द करें</string>
+    <string name="lyra_search_type_hint">गाने, एल्बम, कलाकार, प्लेलिस्ट</string>
+    <string name="search_voice_cd">वॉइस सर्च</string>
+    <string name="search_voice_prompt">बोलकर खोजें</string>
+    <string name="search_voice_unavailable">इस डिवाइस पर वॉइस सर्च उपलब्ध नहीं है।</string>
+
+    <!-- Settings Shell & Categories -->
+    <string name="common_settings">सेटिंग्स</string>
+    <string name="lyra_settings_search_placeholder">सेटिंग्स खोजें</string>
+    <string name="lyra_settings_scope_all">सभी</string>
+    <string name="lyra_settings_scope_audio">ऑडियो</string>
+    <string name="lyra_settings_scope_library">लाइब्रेरी और लिरिक्स</string>
+    <string name="lyra_settings_scope_system">अकाउंट और सिस्टम</string>
+    <string name="lyra_settings_quick_controls">त्वरित नियंत्रण</string>
+    <string name="lyra_settings_workspace_section">कंट्रोल सेंटर</string>
+    <string name="lyra_settings_open_equalizer">EQ खोलें</string>
+    <string name="lyra_settings_manage_account">प्रबंधित करें</string>
+    <string name="settings_category_appearance_title">दिखावट</string>
+    <string name="lyra_settings_cat_audio_title">ऑडियो और इक्वलाइज़र</string>
+    <string name="settings_category_playback_title">प्लेबैक</string>
+    <string name="lyra_settings_cat_lyrics_title">लिरिक्स</string>
+    <string name="lyra_settings_cat_library_title">लाइब्रेरी</string>
+    <string name="settings_storage_title">स्टोरेज और कैश</string>
+    <string name="settings_home_title">होम स्क्रीन</string>
+    <string name="lyra_settings_cat_integrations_title">इंटीग्रेशन</string>
+    <string name="lyra_settings_cat_jam_title">LYRA जैम</string>
+    <string name="lyra_settings_cat_notifications_title">सूचनाएं</string>
+    <string name="settings_privacy_title">गोपनीयता</string>
+    <string name="settings_category_backup_title">बैकअप और रीसेट</string>
+    <string name="lyra_settings_cat_about_title">LYRA के बारे में</string>
+    <string name="update_settings_title">अपडेट जांचें</string>
+
+    <!-- Appearance & Languages -->
+    <string name="settings_section_theme">थीम और भाषा</string>
+    <string name="settings_app_language_title">भाषा</string>
+    <string name="settings_app_language_subtitle">ऐप की भाषा चुनें</string>
+    <string name="settings_language_system">सिस्टम डिफ़ॉल्ट</string>
+    <string name="settings_lists_section">सूचियां</string>
+    <string name="settings_compact_lists_title">कॉम्पैक्ट सूची</string>
+    <string name="settings_compact_lists_subtitle">गाने और प्लेलिस्ट पंक्तियों के बीच कम जगह रखें।</string>
+    <string name="settings_show_scrollbar_title">स्क्रॉलबार दिखाएं</string>
+    <string name="settings_show_scrollbar_subtitle">लंबी सूचियों में स्क्रॉल इंडिकेटर दिखाएं।</string>
+
+    <!-- Audio & Playback -->
+    <string name="settings_category_equalizer_title">इक्वलाइज़र</string>
+    <string name="settings_normalization_title">वॉल्यूम सामान्य करें</string>
+    <string name="offline_mode_title">ऑफलाइन मोड</string>
+    <string name="settings_pause_on_volume_zero">वॉल्यूम शून्य होने पर रोकें</string>
+    <string name="settings_headphones_resume_title">हेडफ़ोन / ब्लूटूथ जुड़ने पर चलाएं</string>
+    <string name="settings_keep_playing_title">बैकग्राउंड में चलाते रहें</string>
+    <string name="settings_persistent_shuffle_title">शफ़ल याद रखें</string>
+    <string name="settings_haptic_feedback_title">हैप्टिक फ़ीडबैक</string>
+    <string name="settings_haptic_feedback_subtitle">बटन और स्विच दबाने पर हल्का वाइब्रेशन दें।</string>
+    <string name="settings_default_tab_title">शुरुआती टैब</string>
+    <string name="lyra_settings_word_lyrics_title">शब्द-दर-शब्द हाइलाइट</string>
+
+    <!-- Jam -->
+    <string name="jam_title">LYRA जैम</string>
+    <string name="jam_local_create_room">लोकल जैम बनाएं</string>
+    <string name="jam_local_join_room">लोकल जैम से जुड़ें</string>
+    <string name="jam_join_room">जैम से जुड़ें</string>
+    <string name="jam_scan_qr">QR कोड स्कैन करें</string>
+    <string name="jam_nearby_rooms">आस-पास के रूम</string>
+    <string name="jam_display_name">आपका नाम</string>
+    <string name="jam_room_code">रूम कोड</string>
+    <string name="jam_session_ended_title">जैम समाप्त</string>
+    <string name="jam_room_closed">यह जैम रूम बंद हो गया है।</string>
+    <string name="jam_kicked_from_room">होस्ट ने आपको जैम से हटा दिया है।</string>
+    <string name="lyra_about_source_code_title">GitHub पर सोर्स कोड</string>
+    <string name="lyra_about_source_code_subtitle">github.com/kshitij5228/Lyra</string>
+    <string name="lyra_about_licenses_title">लाइसेंस और श्रेय</string>
+    <string name="lyra_about_licenses_subtitle">GNU GPL v3.0, फ़ॉन्ट OFL-1.1 और तृतीय-पक्ष सूचनाएं</string>
+    <string name="lyra_licenses_notice_heading">कानूनी सूचना और GNU GPL v3.0 शर्तें</string>
+    <string name="lyra_licenses_copyright_notice">कॉपीराइट © 2026 Kshitij Nakod (LYRA संशोधन और मूल घटक)। यह मौजूदा GPL-3.0 सॉफ़्टवेयर पर आधारित है; तृतीय-पक्ष और पूर्ववर्ती कॉपीराइट सूचनाएं यथावत रखी गई हैं।</string>
+    <string name="lyra_licenses_warranty_notice">यह प्रोग्राम इस आशा के साथ वितरित किया जाता है कि यह उपयोगी होगा, लेकिन बिना किसी वारंटी (WITHOUT ANY WARRANTY) के—व्यापारिक उपयुक्तता या किसी विशेष उद्देश्य की निहित वारंटी के बिना भी। पूर्ण शर्तों के लिए GNU General Public License v3.0 देखें।</string>
+    <string name="lyra_licenses_convey_notice">प्राप्तकर्ता GNU General Public License, Version 3.0 की शर्तों के अधीन इस GPL-संरक्षित प्रोग्राम की प्रतिलिपि बना सकते हैं, इसे संशोधित कर सकते हैं और आगे वितरित (convey) कर सकते हैं। बंडल किए गए फ़ॉन्ट और अन्य घटक अपने अलग लाइसेंस के अधीन रहते हैं।</string>
+    <string name="lyra_licenses_section_gpl">GNU जनरल पब्लिक लाइसेंस</string>
+    <string name="lyra_licenses_gpl_full_title">GNU General Public License v3.0 (GPL-3.0)</string>
+    <string name="lyra_licenses_gpl_full_subtitle">पूर्ण GPL-3.0 लाइसेंस पाठ पढ़ें</string>
+    <string name="lyra_licenses_section_fonts">बंडल किए गए फ़ॉन्ट (SIL OFL 1.1)</string>
+    <string name="lyra_licenses_fonts_footer">बंडल किए गए टाइपफेस अलग से SIL Open Font License 1.1 के अधीन रहते हैं और GPL-3.0 के तहत पुनः लाइसेंस नहीं किए जाते।</string>
+    <string name="lyra_licenses_font_pjs_title">Plus Jakarta Sans</string>
+    <string name="lyra_licenses_font_pjs_subtitle">Copyright 2020 The Plus Jakarta Sans Project Authors · SIL OFL 1.1</string>
+    <string name="lyra_licenses_font_newsreader_title">Newsreader</string>
+    <string name="lyra_licenses_font_newsreader_subtitle">Copyright 2020 The Newsreader Project Authors · SIL OFL 1.1</string>
+    <string name="lyra_licenses_font_jbm_title">JetBrains Mono</string>
+    <string name="lyra_licenses_font_jbm_subtitle">Copyright 2020 The JetBrains Mono Project Authors · SIL OFL 1.1</string>
+    <string name="lyra_licenses_section_third_party">MIT और तृतीय-पक्ष सूचनाएं</string>
+    <string name="lyra_licenses_third_party_footer">इसमें MIT-आधारित मॉड्यूल (Resona, yt-dlp-android) और बंडल की गई Android रनटाइम लाइब्रेरी (LGPL-2.1+, MIT, BSD, MPL-2.0, Apache-2.0 और SDK शर्तें) शामिल हैं।</string>
+    <string name="lyra_licenses_mit_resona_title">Resona (YouTube क्लाइंट सहायता)</string>
+    <string name="lyra_licenses_mit_resona_subtitle">Copyright (c) 2026 Code.Saksham · MIT License</string>
+    <string name="lyra_licenses_mit_ytdlp_title">yt-dlp-android (क्लाइंट और डीसाइफ़र रूपांतरण)</string>
+    <string name="lyra_licenses_mit_ytdlp_subtitle">Copyright (c) 2026 Hamzeh Lahwani · MIT License</string>
+    <string name="lyra_licenses_all_notices_title">सभी तृतीय-पक्ष और निर्भरता सूचनाएं</string>
+    <string name="lyra_licenses_all_notices_subtitle">पूर्ण MIT, LGPL-2.1+, BSD, MPL-2.0, Apache-2.0 और SDK सूचनाएं पढ़ें</string>
+    <string name="lyra_licenses_load_error">ऐप एसेट्स से पैकेज्ड लाइसेंस पाठ लोड नहीं हो सका।</string>
+    <string name="lyra_licenses_close_action">बंद करें</string>
+</resources>

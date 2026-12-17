@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name" translatable="false">LYRA</string>
+    <style name="Theme.Lyra" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ic_launcher_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <style name="Theme.Lyra.Ice">
+        <item name="android:windowBackground">@color/ic_launcher_background</item>
+    </style>
+    <style name="Theme.Lyra.Amethyst">
+        <item name="android:windowBackground">@color/ic_launcher_background</item>
+    </style>
+    <style name="Theme.Lyra.Emerald">
+        <item name="android:windowBackground">@color/ic_launcher_emerald_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="Theme.Lyra.Mono">
+        <item name="android:windowBackground">@color/ic_launcher_background</item>
+    </style>
+</resources>

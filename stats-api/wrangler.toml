@@ -1,0 +1,45 @@
+name = "lyra-live"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+
+[vars]
+# Legacy stats variables (retained for LiveCounter DO compatibility; endpoint disabled by default)
+PRESENCE_INTERVAL_SEC = "300"
+PRESENCE_GRACE_SEC = "90"
+PRESENCE_MAX_ENTRIES = "200000"
+PRESENCE_PINGS_PER_MINUTE = "20"
+PRESENCE_RATE_LIMIT_MAX_IPS = "100000"
+ALLOWED_ORIGINS = ""
+ENABLE_LEGACY_PRESENCE = "false"
+
+# LYRA Jam Room settings (production deployments must also set JAM_TOKEN_SECRET via `wrangler secret put`)
+JAM_MAX_PARTICIPANTS = "10"
+JAM_MAX_QUEUE_ITEMS = "200"
+JAM_HOST_GRACE_MS = "30000"
+JAM_EMPTY_CLEANUP_MS = "60000"
+JAM_TOKEN_TTL_SEC = "86400"
+JAM_WS_TICKET_TTL_SEC = "60"
+JAM_CREATE_PER_MINUTE = "10"
+JAM_JOIN_PER_MINUTE = "30"
+JAM_WS_MSG_PER_10SEC = "60"
+
+[[durable_objects.bindings]]
+name = "LIVE"
+class_name = "LiveCounter"
+
+[[durable_objects.bindings]]
+name = "JAM_ROOMS"
+class_name = "JamRoom"
+
+[[durable_objects.bindings]]
+name = "JAM_LIMITER"
+class_name = "JamLimiter"
+
+# SQLite-backed Durable Objects, included in the Workers Free plan.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LiveCounter"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["JamRoom", "JamLimiter"]

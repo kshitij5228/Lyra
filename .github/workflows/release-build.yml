@@ -1,0 +1,224 @@
+name: Protected LYRA release build
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      distribution:
+        description: "Release distribution channel (direct or play)"
+        required: true
+        type: choice
+        options:
+          - direct
+          - play
+        default: direct
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-unsigned:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      # actions/checkout v4.2.2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      # actions/setup-java v4.7.1
+      - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Verify protected release tag and source commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" =~ ^refs/tags/v[0-9]+(\.[0-9]+)*$ ]]
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git cat-file -t "$GITHUB_SHA")" = commit
+      - name: Resolve and validate production release configuration
+        id: release_config
+        shell: bash
+        env:
+          INPUT_DISTRIBUTION: ${{ inputs.distribution }}
+          VAR_DISTRIBUTION: ${{ vars.LYRA_DISTRIBUTION }}
+          VAR_UPDATE_REPOSITORY: ${{ vars.LYRA_UPDATE_REPOSITORY }}
+          VAR_UPDATE_METADATA_KEYS: ${{ vars.LYRA_UPDATE_METADATA_KEYS }}
+          VAR_API_BASE_URL: ${{ vars.LYRA_API_BASE_URL }}
+          VAR_JAM_WS_URL: ${{ vars.LYRA_JAM_WS_URL }}
+          VAR_STATS_ENDPOINT: ${{ vars.LYRA_STATS_ENDPOINT }}
+        run: |
+          set -euo pipefail
+          DISTRIBUTION="${INPUT_DISTRIBUTION:-${VAR_DISTRIBUTION:-direct}}"
+          if [[ "$DISTRIBUTION" != "direct" && "$DISTRIBUTION" != "play" ]]; then
+            echo "::error::Release distribution must be 'direct' or 'play' (was '$DISTRIBUTION')."
+            exit 1
+          fi
+
+          if [[ "$DISTRIBUTION" == "direct" ]]; then
+            UPDATE_REPOSITORY="${VAR_UPDATE_REPOSITORY:-${GITHUB_REPOSITORY}}"
+            if [[ ! "$UPDATE_REPOSITORY" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+              echo "::error::Invalid LYRA update repository '$UPDATE_REPOSITORY'."
+              exit 1
+            fi
+            if [[ -z "${VAR_UPDATE_METADATA_KEYS// /}" || "$VAR_UPDATE_METADATA_KEYS" == *$'\n'* ]]; then
+              echo "::error::LYRA_UPDATE_METADATA_KEYS repository variable must be configured as a single-line list for direct releases."
+              exit 1
+            fi
+            UPDATE_METADATA_KEYS="$VAR_UPDATE_METADATA_KEYS"
+          else
+            UPDATE_REPOSITORY=""
+            UPDATE_METADATA_KEYS=""
+          fi
+
+          for val in "$DISTRIBUTION" "$UPDATE_REPOSITORY" "$VAR_API_BASE_URL" "$VAR_JAM_WS_URL" "$VAR_STATS_ENDPOINT"; do
+            if [[ "$val" == *$'\n'* ]]; then
+              echo "::error::Multiline release configuration inputs are not allowed."
+              exit 1
+            fi
+          done
+
+          {
+            echo "distribution=$DISTRIBUTION"
+            echo "env=prod"
+            echo "update_repository=$UPDATE_REPOSITORY"
+            echo "update_metadata_keys=$UPDATE_METADATA_KEYS"
+            echo "api_base_url=$VAR_API_BASE_URL"
+            echo "jam_ws_url=$VAR_JAM_WS_URL"
+            echo "stats_endpoint=$VAR_STATS_ENDPOINT"
+          } >> "$GITHUB_OUTPUT"
+      - name: Install Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
+      # gradle/actions/setup-gradle v4.4.2
+      - uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3
+      - name: Run unit tests and lint
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug 2>&1 | tee release-build.log
+      - name: Validate production release configuration and build unsigned release APK
+        shell: bash
+        env:
+          LYRA_DISTRIBUTION: ${{ steps.release_config.outputs.distribution }}
+          LYRA_ENV: ${{ steps.release_config.outputs.env }}
+          LYRA_UPDATE_REPOSITORY: ${{ steps.release_config.outputs.update_repository }}
+          LYRA_UPDATE_METADATA_KEYS: ${{ steps.release_config.outputs.update_metadata_keys }}
+          LYRA_API_BASE_URL: ${{ steps.release_config.outputs.api_base_url }}
+          LYRA_JAM_WS_URL: ${{ steps.release_config.outputs.jam_ws_url }}
+          LYRA_STATS_ENDPOINT: ${{ steps.release_config.outputs.stats_endpoint }}
+        run: |
+          set -euo pipefail
+          RELEASE_ARGS=(
+            "-PlyraEnv=${LYRA_ENV}"
+            "-PlyraDistribution=${LYRA_DISTRIBUTION}"
+            "-PlyraAllowUnsignedRelease=true"
+          )
+          if [[ "$LYRA_DISTRIBUTION" == "direct" ]]; then
+            RELEASE_ARGS+=(
+              "-PlyraUpdateRepository=${LYRA_UPDATE_REPOSITORY}"
+              "-PlyraUpdateMetadataKeys=${LYRA_UPDATE_METADATA_KEYS}"
+            )
+          fi
+          if [[ -n "${LYRA_API_BASE_URL:-}" ]]; then
+            RELEASE_ARGS+=("-PlyraApiBaseUrl=${LYRA_API_BASE_URL}")
+          fi
+          if [[ -n "${LYRA_JAM_WS_URL:-}" ]]; then
+            RELEASE_ARGS+=("-PlyraJamWsUrl=${LYRA_JAM_WS_URL}")
+          fi
+          if [[ -n "${LYRA_STATS_ENDPOINT:-}" ]]; then
+            RELEASE_ARGS+=("-PlyraStatsEndpoint=${LYRA_STATS_ENDPOINT}")
+          fi
+
+          ./gradlew --no-daemon "${RELEASE_ARGS[@]}" :app:validateReleaseConfiguration 2>&1 | tee -a release-build.log
+          ./gradlew --no-daemon "${RELEASE_ARGS[@]}" :app:assembleRelease 2>&1 | tee -a release-build.log
+          test -f app/build/outputs/apk/release/app-release-unsigned.apk
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/release/app-release-unsigned.apk | grep -F "package: name='app.lyra.music'"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c 4 app/build/outputs/apk/release/app-release-unsigned.apk
+          ! unzip -l app/build/outputs/apk/release/app-release-unsigned.apk | grep -E '(^|/)(\.signing|.*\.(jks|keystore|properties))'
+      - name: Check UI tokens
+        run: bash scripts/check-ui-tokens.sh
+      # actions/upload-artifact v4.6.2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lyra-unsigned-${{ github.run_id }}
+          path: |
+            app/build/outputs/apk/release/app-release-unsigned.apk
+            app/build/reports/tests/
+            app/build/reports/lint-results-debug.html
+            release-build.log
+          if-no-files-found: error
+          retention-days: 7
+
+  sign-verified-artifact:
+    needs: build-unsigned
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      # actions/download-artifact v4.3.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: lyra-unsigned-${{ github.run_id }}
+          path: unsigned
+      # actions/setup-java v4.7.1; Android SDK tools are supplied by the runner image.
+      - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install Android build tools
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
+      - name: Validate and sign only the APK artifact
+        shell: bash
+        env:
+          LYRA_RELEASE_KEYSTORE_BASE64: ${{ secrets.LYRA_RELEASE_KEYSTORE_BASE64 }}
+          LYRA_RELEASE_STORE_PASSWORD: ${{ secrets.LYRA_RELEASE_STORE_PASSWORD }}
+          LYRA_RELEASE_KEY_ALIAS: ${{ secrets.LYRA_RELEASE_KEY_ALIAS }}
+          LYRA_RELEASE_KEY_PASSWORD: ${{ secrets.LYRA_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" =~ ^refs/tags/v[0-9]+(\.[0-9]+)*$ ]]
+          test -n "$LYRA_RELEASE_KEYSTORE_BASE64"
+          test -n "$LYRA_RELEASE_STORE_PASSWORD"
+          test "$LYRA_RELEASE_KEY_ALIAS" = lyra
+          test -n "$LYRA_RELEASE_KEY_PASSWORD"
+          APK=unsigned/app/build/outputs/apk/release/app-release-unsigned.apk
+          test -f "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -F "package: name='app.lyra.music'"
+          ! unzip -l "$APK" | grep -E '(^|/)(\.signing|.*\.(jks|keystore|properties))'
+          KEYSTORE="$RUNNER_TEMP/lyra-release.keystore"
+          ALIGNED="$RUNNER_TEMP/lyra-aligned.apk"
+          trap 'rm -f "$KEYSTORE" "$ALIGNED"' EXIT
+          printf '%s' "$LYRA_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -f 4 "$APK" "$ALIGNED"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c 4 "$ALIGNED"
+          mkdir -p signed
+          OUTPUT="signed/LYRA-${GITHUB_REF_NAME}.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
+            --ks "$KEYSTORE" --ks-key-alias "$LYRA_RELEASE_KEY_ALIAS" \
+            --ks-pass env:LYRA_RELEASE_STORE_PASSWORD --key-pass env:LYRA_RELEASE_KEY_PASSWORD \
+            --out "$OUTPUT" "$ALIGNED"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$OUTPUT"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$OUTPUT" | grep -F "package: name='app.lyra.music'"
+      # actions/upload-artifact v4.6.2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lyra-signed-${{ github.run_id }}
+          path: signed/LYRA-v*.apk
+          if-no-files-found: error
+          retention-days: 30

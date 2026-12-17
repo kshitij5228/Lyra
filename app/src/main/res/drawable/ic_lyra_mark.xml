@@ -1,0 +1,31 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Official LYRA glyph from lyra_logo.svg, tintable across all themes and share cards. -->
+    <group
+        android:translateX="-9.353"
+        android:translateY="-3.118"
+        android:scaleX="0.039216"
+        android:scaleY="0.039216">
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M315,375 A21,21 0 0 1 357,375 V445 A21,21 0 0 1 315,445 Z" />
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M389,314 A22,22 0 0 1 433,314 V506 A22,22 0 0 1 389,506 Z" />
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M472,196 C472,177 487,162 506,162 L520,162 C539,162 554,177 554,196 L554,386 C554,417 570,443 597,458 L681,505 C698,515 697,537 680,546 L579,601 C529,628 472,592 472,533 Z" />
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M588,274.5 A21.5,21.5 0 0 1 631,274.5 V425.5 A21.5,21.5 0 0 1 588,425.5 Z" />
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M660,336.5 A21.5,21.5 0 0 1 703,336.5 V461.5 A21.5,21.5 0 0 1 660,461.5 Z" />
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M732,387 A21,21 0 0 1 774,387 V461 A21,21 0 0 1 732,461 Z" />
+    </group>
+</vector>

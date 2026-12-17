@@ -1,0 +1,17 @@
+<resources>
+    <string name="lyra_intro">Made for listening.</string>
+    <string name="lyra_intro_sources">Spotify. YouTube Music. Your files.\nAll in one quiet place.</string>
+    <string name="lyra_updates_unavailable">LYRA updates are not configured for this build.</string>
+    <string name="lyra_player_description">LYRA player: %1$s</string>
+    <string name="lyra_cover_of">Cover of %1$s</string>
+    <string name="lyra_connecting">Connecting to device…</string>
+    <string name="lyra_preparing">Preparing playback…</string>
+    <string name="lyra_library_error_title">Could not refresh your music</string>
+    <string name="lyra_retry">Try again</string>
+    <string name="lyra_empty_home_title">Find your next favourite</string>
+    <string name="lyra_empty_home_body">Play a song or save a playlist. Your music will appear here.</string>
+    <string name="lyra_empty_library_title">Your collection starts here</string>
+    <string name="lyra_empty_library_body">Save music you love to find it here.</string>
+    <string name="lyra_empty_playlists_body">Create a playlist for the songs you want to keep together.</string>
+    <string name="lyra_create_playlist">Create playlist</string>
+</resources>

@@ -1,0 +1,34 @@
+LYRA (app.lyra.music)
+==================
+
+1. License Grant and Scope
+--------------------------
+The LYRA source distribution and application package are distributed as a whole
+under the GNU General Public License, Version 3.0 (GPL-3.0). See LICENSE for
+the complete license text.
+
+Separately licensed third-party components, adapted MIT-licensed files, runtime
+libraries, and SIL Open Font License 1.1 (OFL-1.1) typefaces remain governed by
+their own respective copyright notices and license terms. See
+THIRD_PARTY_NOTICES.md and app/src/main/assets/licenses/ for complete details.
+
+2. Authorship, Provenance, and Modification Notice (GPL-3.0 Section 5)
+----------------------------------------------------------------------
+- This repository contains substantial modifications to an existing GPL-3.0
+  Android music player and companion server codebase.
+- Verified commit history (2026-12-01 through 2026-12-04) and subsequent
+  December 2026 source changes (2026-12) by Kshitij Nakod include:
+  - Application ID and package migration to app.lyra.music and LYRA branding;
+  - Studio UI, navigation, theme system, and facade architecture redesign;
+  - Playback and domain coordinator/delegate refactoring;
+  - Network, Keystore cryptography, DataStore/history recovery, and release
+    configuration validation hardening;
+  - Local Jam room host/client protocol, TLS/QR invite, and companion
+    Cloudflare Worker (stats-api/) additions and tests.
+- Kshitij Nakod claims authorship only for original LYRA additions and those
+  modifications. Inherited upstream GPL-3.0 source code remains owned by its
+  respective contributors and copyright holders, and upstream MIT/OFL/third-party
+  notices remain intact.
+- Presenting a clean public snapshot or re-rooting Git history does not alter,
+  waive, or remove upstream copyright or GPL-3.0 / third-party license
+  obligations.
