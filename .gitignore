@@ -29,15 +29,29 @@ node_modules/
 .wrangler/
 .vercel/
 
-# Environment & local developer tooling (keep root AGENTS.md and *.example templates)
+# Environment, AI agent instructions & local developer tooling
 .env
 .env.*
 !.env.example
 .dev.vars*
 .code-review-graph/
 .agents/
+.claude/
+.cursor/
+.cursorrules
+AGENTS.md
+CLAUDE.md
+GEMINI.md
 skills-lock.json
 INITIAL_GITHUB_AND_RELEASE_PREFLIGHT_REPORT.md
+PHASE_*.md
+*_AUDIT.md
+*_REPORT.md
+
+# Local batch/command scripts (keep Gradle wrapper)
+*.bat
+!gradlew.bat
+*.cmd
 
 # Release output
 dist/
