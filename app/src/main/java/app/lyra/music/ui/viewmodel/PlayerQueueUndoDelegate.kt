@@ -35,6 +35,7 @@ internal class PlayerQueueUndoDelegate(
     val searchHistory: StateFlow<List<Music>> = mutableHistory.asStateFlow()
 
     private var undoJob: Job? = null
+    private var lastRemovedWasQueued: Boolean = false
     private var dismissJob: Job? = null
     private var historySaveJob: Job? = null
     private var dismissedSnapshot: Triple<List<Music>, Int, Int>? = null
@@ -68,8 +69,9 @@ internal class PlayerQueueUndoDelegate(
 
     fun clearSearchHistory() = writeHistory(emptyList())
 
-    fun recordQueueRemovalForUndo(removed: Song, index: Int) {
+    fun recordQueueRemovalForUndo(removed: Song, index: Int, wasQueued: Boolean = false) {
         undoJob?.cancel()
+        lastRemovedWasQueued = wasQueued
         mutableUi.update {
             it.copy(
                 showQueueItemUndoBar = true,
@@ -91,9 +93,19 @@ internal class PlayerQueueUndoDelegate(
         return song to index
     }
 
+    fun consumeQueueRemoveUndoWithFlag(): Triple<Song, Int, Boolean>? {
+        val ui = mutableUi.value
+        val song = ui.lastRemovedQueueSong ?: return null
+        val index = ui.lastRemovedQueueIndex
+        val wasQueued = lastRemovedWasQueued
+        hideQueueItemUndoBar()
+        return Triple(song, index, wasQueued)
+    }
+
     fun hideQueueItemUndoBar() {
         undoJob?.cancel()
         undoJob = null
+        lastRemovedWasQueued = false
         mutableUi.update {
             it.copy(
                 showQueueItemUndoBar = false,

@@ -114,7 +114,7 @@ class SpotifyPlaylistProtocolTest {
     @Test fun swipeSettingsDefaultToQueueOnTheRightAndRoundTrip() {
         val defaults = AppSettings.fromJson(JSONObject("{}"))
         assertEquals("queue", defaults.swipeRight)
-        assertEquals("none", defaults.swipeLeft)
+        assertEquals("next", defaults.swipeLeft)
         val chosen = defaults.copy(swipeRight = "next", swipeLeft = "remove")
         assertEquals(chosen, AppSettings.fromJson(chosen.toJson()))
         assertEquals(app.lyra.music.ui.components.TrackSwipeAction.NONE, app.lyra.music.ui.components.TrackSwipeAction.of("unknown"))

@@ -122,6 +122,11 @@ interface LyraAccountAndSettingsActions {
     fun removeAllDownloads()
     fun downloadsSizeBytes(): Long
     fun requestDownloadFolderSelection()
+    fun historyBackupFolderLabel(): String
+    suspend fun configureHistoryBackupFolder(uri: android.net.Uri): Boolean
+    suspend fun restoreHistoryFromBackupFolder(): Boolean?
+    fun syncAutoBackupInBackground()
+    fun clearHistoryBackupFolder()
     fun resetSettingsToDefaults()
     fun refreshYouTubeLibrary()
     fun refreshLocalTracks()
@@ -143,6 +148,7 @@ class LyraModelAccountAndSettingsFacade(
     val settings: StateFlow<AppSettings> by lazy { model.ui.settings }
     val downloadsStoredBytes: StateFlow<Long> by lazy { model.ui.downloadsStoredBytes }
     val downloadFolderUri: StateFlow<android.net.Uri?> by lazy { model.ui.downloadFolderUri }
+    val historyBackupFolderUri: StateFlow<android.net.Uri?> = model.historyExternalBackup.folderUri
     val localTracks: StateFlow<List<Music>> = model.localTracks
     val searchHistory: StateFlow<List<Music>> by lazy { model.ui.searchHistory }
     val listeningHistory: StateFlow<List<HistoryEntry>> = model.listeningHistory.entries
@@ -219,6 +225,51 @@ class LyraModelAccountAndSettingsFacade(
     override fun removeAllDownloads() = model.ui.removeAllDownloads()
     override fun downloadsSizeBytes(): Long = model.ui.downloadsSizeBytes()
     override fun requestDownloadFolderSelection() = model.ui.requestDownloadFolderSelection()
+    override fun historyBackupFolderLabel(): String = model.historyExternalBackup.displayFolderName()
+    override suspend fun configureHistoryBackupFolder(uri: android.net.Uri): Boolean {
+        val existingFullJson = withContext(Dispatchers.IO) {
+            model.historyExternalBackup.readBackupJson(uri)
+        }
+        val restored = if (!existingFullJson.isNullOrBlank()) {
+            model.ui.restoreBackupWithReport(existingFullJson)
+            model.historyExternalBackup.setFolder(uri)
+            true
+        } else {
+            model.historyExternalBackup.setFolder(uri)
+            val legacyLines = withContext(Dispatchers.IO) {
+                model.historyExternalBackup.readLines(uri)
+            }
+            val migratedLegacy = if (!legacyLines.isNullOrEmpty()) {
+                withContext(Dispatchers.IO) { model.listeningHistory.mergeJsonLines(legacyLines) > 0 }
+            } else {
+                false
+            }
+            model.syncFullAutoBackupNow()
+            migratedLegacy
+        }
+        return restored
+    }
+
+    override suspend fun restoreHistoryFromBackupFolder(): Boolean? {
+        val fullJson = withContext(Dispatchers.IO) {
+            model.historyExternalBackup.readBackupJson()
+        }
+        if (!fullJson.isNullOrBlank()) {
+            model.ui.restoreBackupWithReport(fullJson)
+            return true
+        }
+        val legacyLines = withContext(Dispatchers.IO) {
+            model.historyExternalBackup.readLines()
+        } ?: return null
+        val added = withContext(Dispatchers.IO) {
+            model.listeningHistory.mergeJsonLines(legacyLines)
+        }
+        return added > 0
+    }
+
+    override fun syncAutoBackupInBackground() = model.scheduleHistoryExternalBackupSync()
+
+    override fun clearHistoryBackupFolder() = model.historyExternalBackup.clearFolder()
     override fun resetSettingsToDefaults() = model.ui.settingsStore.resetToDefaults()
     override fun refreshYouTubeLibrary() = model.refreshYouTubeLibrary()
     override fun refreshLocalTracks() = model.refreshLocalTracks()

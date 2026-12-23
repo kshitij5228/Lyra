@@ -37,6 +37,7 @@ class ListeningHistoryStore internal constructor(
     val entries: StateFlow<List<HistoryEntry>> = mutable.asStateFlow()
     private var loaded = false
     private var lines = 0
+    @Volatile var onChanged: (() -> Unit)? = null
 
     /** Reads the file once. Call it off the main thread; every other method calls it first. */
     @Synchronized fun load() {
@@ -95,6 +96,7 @@ class ListeningHistoryStore internal constructor(
             mutable.value = next
             lines++
             if (lines > LIMIT + COMPACT_SLACK) compact()
+            onChanged?.invoke()
             return true
         }
 
@@ -103,6 +105,7 @@ class ListeningHistoryStore internal constructor(
         if (fileStore.writeText(snapshot)) {
             mutable.value = next
             lines = next.size
+            onChanged?.invoke()
             return true
         }
 
@@ -154,6 +157,25 @@ class ListeningHistoryStore internal constructor(
             compact()
         }
         return combined
+    }
+
+    /** Serializes current history in chronological JSON-lines order (oldest first). */
+    @Synchronized fun exportJsonLines(): String {
+        load()
+        return mutable.value.asReversed().joinToString("") { encodeEntry(it) + "\n" }
+    }
+
+    /**
+     * Decodes valid JSON lines from an external backup and merges them without duplicates.
+     * Returns the number of newly added entries.
+     */
+    @Synchronized fun mergeJsonLines(rawLines: List<String>): Int {
+        load()
+        val decoded = rawLines.mapNotNull(::decodeEntry)
+        if (decoded.isEmpty()) return 0
+        val beforeKeys = mutable.value.mapTo(HashSet()) { it.track.id to it.playedAt }
+        val after = merge(decoded)
+        return after.count { (it.track.id to it.playedAt) !in beforeKeys }
     }
 
     @Synchronized fun clear() {

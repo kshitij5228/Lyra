@@ -36,17 +36,41 @@ object SleepTimer {
     fun fractionOf(minutes: Int): Float =
         ((minutes - STEP_MINUTES).toFloat() / (MAX_MINUTES - STEP_MINUTES)).coerceIn(0f, 1f)
 
+    /** Clock source, overridable by unit tests without Android [SystemClock]. */
+    internal var clockMs: () -> Long = { SystemClock.elapsedRealtime() }
+
+    /** True after the timer itself pauses playback, until playback resumes or another timer starts. */
+    @Volatile var pausedByTimer: Boolean = false
+        private set
+
     fun start(minutes: Int) {
+        if (minutes <= 0) {
+            cancel()
+            return
+        }
+        val clamped = minutes.coerceAtMost(MAX_MINUTES)
+        pausedByTimer = false
         songsLeft.value = 0
-        this.minutes.value = minutes
-        deadline.value = SystemClock.elapsedRealtime() + minutes * 60_000L
+        this.minutes.value = clamped
+        deadline.value = clockMs() + clamped * 60_000L
     }
 
     /** Pause once [count] songs have finished, the one playing now being the first. */
     fun startAfterSongs(count: Int) {
+        pausedByTimer = false
         minutes.value = null
         deadline.value = null
         songsLeft.value = count.coerceIn(1, MAX_SONGS)
+    }
+
+    /** Marks that the sleep timer paused playback so headset reconnect does not undo it. */
+    fun markPausedByTimer() {
+        pausedByTimer = true
+    }
+
+    /** Clears the sleep-timer pause marker when playback resumes. */
+    fun clearPausedByTimer() {
+        pausedByTimer = false
     }
 
     fun cancel() {
@@ -62,5 +86,5 @@ object SleepTimer {
 
     /** How long is left, or null when no timed pause is set. */
     fun remainingMs(): Long? =
-        deadline.value?.let { (it - SystemClock.elapsedRealtime()).coerceAtLeast(0L) }
+        deadline.value?.let { (it - clockMs()).coerceAtLeast(0L) }
 }

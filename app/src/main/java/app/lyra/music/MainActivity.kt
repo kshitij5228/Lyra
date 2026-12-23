@@ -165,6 +165,23 @@ class MainActivity : ComponentActivity() {
                     media.launch(LocalLibrary.PERMISSION)
                 }
             }
+            LaunchedEffect(Unit) {
+                val shouldAskNotifications = withContext(Dispatchers.IO) {
+                    if (Build.VERSION.SDK_INT < 33) {
+                        false
+                    } else if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                        false
+                    } else {
+                        val preferences = getSharedPreferences("download_notifications", MODE_PRIVATE)
+                        val firstTime = !preferences.getBoolean("requested", false)
+                        if (firstTime) preferences.edit().putBoolean("requested", true).apply()
+                        firstTime
+                    }
+                }
+                if (shouldAskNotifications) {
+                    notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
             DownloadNotificationPermissionEffect(
                 model = model,
                 onRequestNotifications = { notifications.launch(Manifest.permission.POST_NOTIFICATIONS) },

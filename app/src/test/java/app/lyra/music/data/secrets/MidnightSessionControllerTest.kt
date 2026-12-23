@@ -90,4 +90,24 @@ class MidnightSessionControllerTest {
         assertFalse(recreated.state.showIntro)
         assertTrue(recreated.state.isThemeActive)
     }
+
+    @Test
+    fun `entering midnight window while app is already open reveals welcome once`() {
+        val controller = MidnightSessionController(initialMidnightWindowActive = false)
+        assertFalse(controller.state.showIntro)
+        assertFalse(controller.state.welcomeShownThisLaunch)
+
+        controller.onTimeWindowChanged(isMidnightWindowActive = true)
+        assertTrue(controller.state.showIntro)
+        assertTrue(controller.state.welcomeShownThisLaunch)
+        assertFalse(controller.state.isThemeActive)
+
+        controller.onContinueFromWelcome()
+        assertFalse(controller.state.showIntro)
+        assertTrue(controller.state.isThemeActive)
+
+        controller.onTimeWindowChanged(isMidnightWindowActive = true)
+        assertFalse(controller.state.showIntro)
+        assertTrue(controller.state.isThemeActive)
+    }
 }

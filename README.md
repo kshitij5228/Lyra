@@ -18,11 +18,11 @@ LYRA is a native Android music player that brings Spotify, YouTube Music, and yo
   <img src="https://img.shields.io/badge/Android-8.0%2B-9A7336?style=for-the-badge&logo=android&logoColor=F5F0E7&labelColor=14161D" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/License-GPL--3.0-9A7336?style=for-the-badge&labelColor=14161D" alt="GPL-3.0 License" />
   <a href="https://github.com/kshitij5228/Lyra/releases">
-    <img src="https://img.shields.io/badge/Releases-v1.3.1-9A7336?style=for-the-badge&logo=github&logoColor=F5F0E7&labelColor=14161D" alt="GitHub Releases" />
+    <img src="https://img.shields.io/badge/Releases-v1.3.2-9A7336?style=for-the-badge&logo=github&logoColor=F5F0E7&labelColor=14161D" alt="GitHub Releases" />
   </a>
 </p>
 
-[Features](#features) · [Screenshots](#screenshots) · [Spotify Playlists](#spotify-integration--playlist-creation) · [Download](#download-lyra) · [Support](#support-lyra)
+[Features](#features) · [Local-First & Privacy](#local-first--privacy) · [Screenshots](#screenshots) · [Spotify Playlists](#spotify-integration--playlist-creation) · [Download](#download-lyra) · [Support](#support-lyra)
 
 </div>
 
@@ -72,10 +72,22 @@ LYRA is a native Android music player that brings Spotify, YouTube Music, and yo
 - Choose from multiple home-screen app icons (**LYRA**, **Ice Blue**, **Amethyst**, **Emerald**, and **Monochrome**).
 - Customize playback behavior, queue options, lyrics providers, and library layout in English, Hindi, or Marathi.
 
-### Downloads & Offline
+### Downloads, History & Offline
 - Save supported tracks and collections inside LYRA or export audio to a chosen phone folder for offline listening.
+- Browse a clean **Listening History** timeline grouped by date with collapsible stacked-album cards, source filters, and search.
 - Play local audio files scanned directly from your device, and switch on **Offline mode** to pause network requests.
 - *Note:* Offline availability depends on the audio source and account capabilities; not every streaming source supports unrestricted downloads.
+
+---
+
+## Local-First & Privacy
+
+**LYRA runs locally on your device — there is no LYRA cloud server, no cloud database, and none of your personal data is stored in the cloud.**
+
+- **Stored on your device only:** Your app settings, local playlists, listening history, pins, search history, YouTube likes, lyrics offsets, and Equalizer presets stay strictly on your phone.
+- **No tracking or analytics:** No Firebase Analytics, no telemetry, and no third-party ad SDKs.
+- **Offline folder auto-backup:** Choose a folder on your device (such as `Documents/LYRA`) once, and LYRA keeps an offline `lyra-backup.json` copy that survives uninstalls and reinstalls — with zero passwords, tokens, or cloud uploads.
+- **Direct connections only:** When you stream or sign in, LYRA talks directly to Spotify or YouTube Music from your phone (and Local Jam runs over your own Wi-Fi or mobile hotspot).
 
 ---
 
@@ -125,7 +137,7 @@ When your Spotify account is connected to LYRA, playlists you create through LYR
 
 ## Download LYRA
 
-> **Latest Release:** **LYRA v1.3.1** is now available on [GitHub Releases](https://github.com/kshitij5228/Lyra/releases/tag/v1.3.1) (`LYRA-v1.3.1.apk`).
+> **Latest Release:** **LYRA v1.3.2** is now available on [GitHub Releases](https://github.com/kshitij5228/Lyra/releases/tag/v1.3.2) (`LYRA-v1.3.2.apk`).
 
 ### How to Install
 

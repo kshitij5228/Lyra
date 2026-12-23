@@ -1,5 +1,10 @@
 package app.lyra.music.ui.shell
 
+import android.content.Context
+import android.content.Intent
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -30,13 +35,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,6 +52,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.lyra.music.LyraModel
 import app.lyra.music.R
+import app.lyra.music.data.Onboarding
+import app.lyra.music.ui.components.LyraDialog
 import app.lyra.music.ui.components.MiniPlayerBottomSpacer
 import app.lyra.music.ui.components.onboarding.OnboardingHost
 import app.lyra.music.ui.navigation.Screen
@@ -67,8 +77,12 @@ import app.lyra.music.ui.theme.LyraShapes
 import app.lyra.music.ui.theme.LyraTheme
 import app.lyra.music.ui.theme.LyraWindowClass
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private data class DismissUndoBannerSlice(
     val isVisible: Boolean = false,
@@ -139,6 +153,7 @@ fun LyraAppShell(
         appInForeground = false
         returnedFromBackground = true
         settingsFacade.cancelNavigationWarmup()
+        settingsFacade.syncAutoBackupInBackground()
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         appInForeground = true
@@ -387,9 +402,27 @@ fun LyraAppShell(
                 }
             }
 
-            OnboardingHost { route ->
-                navController.navigateToTopLevelSafely(route)
+            val shellContext = LocalContext.current
+            var onboardingPending by remember {
+                mutableStateOf(Onboarding.shouldShow(shellContext))
             }
+            var suppressedByReplay by remember { mutableStateOf(false) }
+            OnboardingHost(
+                onSelectTab = { route ->
+                    navController.navigateToTopLevelSafely(route)
+                },
+                onActiveChange = { active ->
+                    onboardingPending = active
+                },
+                onReplayStarted = {
+                    suppressedByReplay = true
+                },
+            )
+
+            HistoryAutoBackupFirstLaunchDialog(
+                accountFacade = settingsFacade,
+                enabled = !showMidnightWelcome && !onboardingPending && !suppressedByReplay,
+            )
 
             if (showMidnightWelcome) {
                 MidnightWelcomeOverlay(
@@ -402,3 +435,80 @@ fun LyraAppShell(
         }
     }
 }
+
+@Composable
+private fun HistoryAutoBackupFirstLaunchDialog(
+    accountFacade: LyraModelAccountAndSettingsFacade,
+    enabled: Boolean,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val savedFolder by accountFacade.historyBackupFolderUri.collectAsStateWithLifecycle()
+    val savedMsg = stringResource(R.string.history_auto_backup_saved)
+    val restoredMsg = stringResource(R.string.backup_restored)
+    val failedMsg = stringResource(R.string.history_auto_backup_failed)
+    var showPrompt by remember { mutableStateOf(false) }
+
+    val prefs = remember(context) {
+        context.getSharedPreferences("first_launch", Context.MODE_PRIVATE)
+    }
+
+    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val persisted = runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                )
+            }.isSuccess || runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                )
+            }.isSuccess
+            if (!persisted) {
+                Toast.makeText(context, failedMsg, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val didRestore = runCatching { accountFacade.configureHistoryBackupFolder(uri) }.getOrNull()
+            val message = when (didRestore) {
+                true -> restoredMsg
+                false -> savedMsg
+                null -> failedMsg
+            }
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    LaunchedEffect(enabled, savedFolder) {
+        if (!enabled || savedFolder != null) return@LaunchedEffect
+        val alreadyPrompted = withContext(Dispatchers.IO) {
+            prefs.getBoolean(KEY_HISTORY_BACKUP_PROMPTED, false)
+        }
+        if (!alreadyPrompted) {
+            delay(500L)
+            showPrompt = true
+        }
+    }
+
+    if (showPrompt) {
+        LyraDialog(
+            title = stringResource(R.string.history_auto_backup_prompt_title),
+            body = stringResource(R.string.history_auto_backup_prompt_body),
+            confirmLabel = stringResource(R.string.history_auto_backup_choose),
+            dismissLabel = stringResource(R.string.history_auto_backup_prompt_later),
+            onConfirm = {
+                prefs.edit { putBoolean(KEY_HISTORY_BACKUP_PROMPTED, true) }
+                showPrompt = false
+                folderPicker.launch(null)
+            },
+            onDismissRequest = {
+                prefs.edit { putBoolean(KEY_HISTORY_BACKUP_PROMPTED, true) }
+                showPrompt = false
+            },
+        )
+    }
+}
+
+private const val KEY_HISTORY_BACKUP_PROMPTED = "history_backup_prompted"

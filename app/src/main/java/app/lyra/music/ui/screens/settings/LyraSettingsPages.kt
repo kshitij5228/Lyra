@@ -102,6 +102,7 @@ internal fun LyricsSettings(accountFacade: LyraModelAccountAndSettingsFacade, na
     val colors = LyraTheme.colors
     val timeoutOptions = linkedMapOf(
         3000L.toString() to stringResource(R.string.lyra_settings_lyrics_timeout_seconds, 3),
+        4000L.toString() to stringResource(R.string.lyra_settings_lyrics_timeout_seconds, 4),
         5000L.toString() to stringResource(R.string.lyra_settings_lyrics_timeout_seconds, 5),
         8000L.toString() to stringResource(R.string.lyra_settings_lyrics_timeout_seconds, 8),
         12000L.toString() to stringResource(R.string.lyra_settings_lyrics_timeout_seconds, 12),
@@ -124,7 +125,7 @@ internal fun LyricsSettings(accountFacade: LyraModelAccountAndSettingsFacade, na
                 leadingIcon = { Icon(LyraIcons.Lyrics, null, tint = colors.secondaryText) },
             )
             if (s.immersiveLyrics) {
-                val nearestTimeout = listOf(3000L, 5000L, 8000L, 12000L).minByOrNull { kotlin.math.abs(it - s.immersiveLyricsTimeoutMs) } ?: 5000L
+                val nearestTimeout = listOf(3000L, 4000L, 5000L, 8000L, 12000L).minByOrNull { kotlin.math.abs(it - s.immersiveLyricsTimeoutMs) } ?: 4000L
                 ThemeSelectorItem(
                     label = stringResource(R.string.lyra_settings_lyrics_timeout_title),
                     description = stringResource(R.string.lyra_settings_lyrics_timeout_desc),

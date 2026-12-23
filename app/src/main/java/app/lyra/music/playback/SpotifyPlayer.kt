@@ -675,23 +675,33 @@ class SpotifyPlayer(context: Context, scope: CoroutineScope) : AutoCloseable {
         if (failed) player.prepare()
         player.play()
     } }
-    fun insert(index: Int, tracks: List<Music>) {
+    fun isQueuedAt(index: Int): Boolean {
+        val player = controller ?: return false
+        if (index !in 0 until player.mediaItemCount) return false
+        return player.getMediaItemAt(index).isQueued()
+    }
+    fun insert(index: Int, tracks: List<Music>, queued: Boolean = false) {
         val valid = tracks.filter(Music::isPlayableTrack)
         if (valid.isEmpty()) return
         controller?.let {
-            it.addMediaItems(index.coerceIn(0, it.mediaItemCount), valid.map(::mediaItem))
+            it.addMediaItems(index.coerceIn(0, it.mediaItemCount), valid.map { track -> mediaItem(track, queued = queued) })
             queueChanged = true; update(it)
         }
     }
     fun removeAt(index: Int) { controller?.let { player ->
+        if (index !in 0 until player.mediaItemCount) return
         val id = player.getMediaItemAt(index).mediaId
         ShuffleMemory.original = ShuffleMemory.original?.let { list ->
             list.indexOfFirst { it.id == id }.let { found -> if (found < 0) list else list.take(found) + list.drop(found + 1) }
         }
         player.removeMediaItem(index); queueChanged = true; update(player)
     } }
-    fun move(from: Int, to: Int) { controller?.let { it.moveMediaItem(from, to); queueChanged = true; update(it) } }
+    fun move(from: Int, to: Int) { controller?.let { player ->
+        if (from !in 0 until player.mediaItemCount || to !in 0 until player.mediaItemCount || from == to) return
+        player.moveMediaItem(from, to); queueChanged = true; update(player)
+    } }
     fun clearExceptCurrent() { controller?.let { player ->
+        if (player.mediaItemCount == 0) return
         val current = player.currentMediaItemIndex
         if (current + 1 < player.mediaItemCount) player.removeMediaItems(current + 1, player.mediaItemCount)
         if (current > 0) player.removeMediaItems(0, current)

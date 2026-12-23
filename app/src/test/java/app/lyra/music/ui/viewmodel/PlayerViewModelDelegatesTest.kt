@@ -302,6 +302,13 @@ class PlayerViewModelDelegatesTest {
             assertFalse(delegate.uiState.value.showQueueItemUndoBar)
             assertNull(delegate.consumeQueueRemoveUndo())
 
+            // Verify user-queued flag is preserved across undo consume and reset afterward.
+            delegate.recordQueueRemovalForUndo(song, index = 1, wasQueued = true)
+            val consumedWithFlag = delegate.consumeQueueRemoveUndoWithFlag()
+            assertNotNull(consumedWithFlag)
+            assertEquals(Triple(song, 1, true), consumedWithFlag)
+            assertNull(delegate.consumeQueueRemoveUndoWithFlag())
+
             // Verify auto-hide after queueUndoMs.
             delegate.recordQueueRemovalForUndo(song, index = 0)
             assertTrue(delegate.uiState.value.showQueueItemUndoBar)

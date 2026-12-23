@@ -288,7 +288,7 @@
     <string name="settings_lyrics_screen_section">Lyrics Screen</string>
     <string name="settings_now_playing_section">Now Playing</string>
     <string name="settings_pause_on_volume_zero">Pause when volume reaches zero</string>
-    <string name="settings_pause_on_volume_zero_desc">Pause when the volume is turned all the way down.</string>
+    <string name="settings_pause_on_volume_zero_desc">Pause when volume hits zero and resume when you turn it back up.</string>
     <string name="settings_persistent_shuffle_subtitle">Keep shuffle on between sessions.</string>
     <string name="settings_persistent_shuffle_title">Keep shuffle on</string>
     <string name="settings_show_player_file_info_subtitle">Show the codec, bitrate and sample rate under the player’s controls.</string>

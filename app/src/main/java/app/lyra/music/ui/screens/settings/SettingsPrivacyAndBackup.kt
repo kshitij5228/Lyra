@@ -194,13 +194,50 @@ internal fun BackupSettings(
     val restored = stringResource(R.string.backup_restored)
     val failed = stringResource(R.string.backup_failed)
     val resetDone = stringResource(R.string.lyra_backup_reset_done)
+    val autoBackupSaved = stringResource(R.string.history_auto_backup_saved)
+    val autoBackupRestored = stringResource(R.string.backup_restored)
+    val autoBackupUpToDate = stringResource(R.string.history_auto_backup_up_to_date)
+    val autoBackupMissing = stringResource(R.string.history_auto_backup_missing)
+    val autoBackupFailed = stringResource(R.string.history_auto_backup_failed)
+    val autoBackupFolderUri by accountFacade.historyBackupFolderUri.collectAsStateWithLifecycle()
+    val autoBackupFolderLabel = remember(autoBackupFolderUri) { accountFacade.historyBackupFolderLabel() }
     var confirmReset by remember { mutableStateOf(false) }
+
+    val historyFolderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) scope.launch {
+            val persisted = runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                )
+            }.isSuccess || runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                )
+            }.isSuccess
+            if (!persisted) {
+                Toast.makeText(context, autoBackupFailed, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val didRestore = runCatching { accountFacade.configureHistoryBackupFolder(uri) }.getOrNull()
+            val message = when (didRestore) {
+                true -> autoBackupRestored
+                false -> autoBackupSaved
+                null -> autoBackupFailed
+            }
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) scope.launch {
             val ok = runCatching {
                 val content = accountFacade.exportBackupJson()
-                withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray()) } }
+                withContext(Dispatchers.IO) {
+                    checkNotNull(context.contentResolver.openOutputStream(uri)) { "Backup output stream unavailable" }
+                        .use { it.write(content.toByteArray()) }
+                }
             }.isSuccess
             Toast.makeText(context, if (ok) exported else failed, Toast.LENGTH_SHORT).show()
         }
@@ -231,6 +268,48 @@ internal fun BackupSettings(
                 primaryActionLabel = stringResource(R.string.backup_import_action),
                 onPrimaryAction = { importLauncher.launch(arrayOf("application/json")) },
             )
+        }
+
+        SettingsSection(title = stringResource(R.string.history_auto_backup_section)) {
+            val hasFolder = autoBackupFolderUri != null
+            ActionSettingsItem(
+                title = stringResource(R.string.history_auto_backup_title),
+                subtitle = if (hasFolder) {
+                    stringResource(R.string.history_auto_backup_on_subtitle, autoBackupFolderLabel.ifBlank { "LYRA" })
+                } else {
+                    stringResource(R.string.history_auto_backup_off_subtitle)
+                },
+                icon = { Icon(LyraIcons.History, null, tint = colors.secondaryText) },
+                primaryActionLabel = stringResource(
+                    if (hasFolder) R.string.history_auto_backup_change else R.string.history_auto_backup_choose,
+                ),
+                onPrimaryAction = { historyFolderPicker.launch(autoBackupFolderUri) },
+                secondaryActionLabel = if (hasFolder) stringResource(R.string.history_auto_backup_restore) else null,
+                onSecondaryAction = if (hasFolder) {
+                    {
+                        scope.launch {
+                            val result = runCatching { accountFacade.restoreHistoryFromBackupFolder() }
+                            val msg = when {
+                                result.isFailure -> autoBackupFailed
+                                result.getOrNull() == null -> autoBackupMissing
+                                result.getOrNull() == true -> autoBackupRestored
+                                else -> autoBackupUpToDate
+                            }
+                            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                } else {
+                    null
+                },
+            )
+            if (hasFolder) {
+                SettingsItem(
+                    title = stringResource(R.string.history_auto_backup_turn_off),
+                    subtitle = "",
+                    leadingIcon = { Icon(LyraIcons.Close, null, tint = colors.secondaryText) },
+                    onClick = { accountFacade.clearHistoryBackupFolder() },
+                )
+            }
         }
 
         SettingsSection(title = stringResource(R.string.lyra_backup_reset_section)) {

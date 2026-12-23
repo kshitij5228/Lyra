@@ -78,18 +78,27 @@ import kotlinx.coroutines.withContext
  * scrim so each capability stays visible as the user steps through or skips.
  */
 @Composable
-fun OnboardingHost(onSelectTab: (String) -> Unit) {
+fun OnboardingHost(
+    onSelectTab: (String) -> Unit,
+    onActiveChange: (Boolean) -> Unit = {},
+    onReplayStarted: () -> Unit = {},
+) {
     val context = LocalContext.current
     var step by rememberSaveable { mutableStateOf<OnboardingStep?>(null) }
 
     LaunchedEffect(Unit) {
         val due = withContext(Dispatchers.IO) { Onboarding.shouldShow(context) }
         if (due && step == null) {
+            onActiveChange(true)
             step = OnboardingStep.WELCOME
+        } else if (step == null) {
+            onActiveChange(false)
         }
     }
     LaunchedEffect(Unit) {
         Onboarding.replayRequests.collect {
+            onReplayStarted()
+            onActiveChange(true)
             step = OnboardingStep.WELCOME
         }
     }
@@ -102,6 +111,7 @@ fun OnboardingHost(onSelectTab: (String) -> Unit) {
     fun completeOnboarding() {
         step = null
         Onboarding.markSeen(context)
+        onActiveChange(false)
     }
 
     BackHandler(enabled = true) {

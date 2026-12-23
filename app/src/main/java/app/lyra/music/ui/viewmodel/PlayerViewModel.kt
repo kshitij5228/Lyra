@@ -764,14 +764,35 @@ class PlayerViewModel(internal val model: LyraModel, private val scope: Coroutin
             return
         }
         val state = model.player.state.value
-        val index = state.queue.indices.firstOrNull { state.queue[it].id == songId && it != state.index } ?: return
+        val index = state.queue.indices.firstOrNull { it > state.index && state.queue[it].id == songId }
+            ?: state.queue.indices.firstOrNull { state.queue[it].id == songId && it != state.index }
+            ?: return
         val removed = state.queue[index]
+        val wasQueued = model.player.isQueuedAt(index)
         model.player.removeAt(index)
-        queueUndoDelegate.recordQueueRemovalForUndo(removed.toSong(), index)
+        queueUndoDelegate.recordQueueRemovalForUndo(removed.toSong(), index, wasQueued)
+    }
+    fun removeSongFromQueueAt(queueIndex: Int, songId: String) {
+        jamController?.takeIf { it.isJamActive }?.let { jam ->
+            jam.removeQueueItemBySongId(songId)
+            return
+        }
+        val state = model.player.state.value
+        val index = if (queueIndex in state.queue.indices && queueIndex != state.index && state.queue[queueIndex].id == songId) {
+            queueIndex
+        } else {
+            state.queue.indices.firstOrNull { it > state.index && state.queue[it].id == songId }
+                ?: state.queue.indices.firstOrNull { state.queue[it].id == songId && it != state.index }
+                ?: return
+        }
+        val removed = state.queue[index]
+        val wasQueued = model.player.isQueuedAt(index)
+        model.player.removeAt(index)
+        queueUndoDelegate.recordQueueRemovalForUndo(removed.toSong(), index, wasQueued)
     }
     fun undoRemoveSongFromQueue() {
-        val (song, index) = queueUndoDelegate.consumeQueueRemoveUndo() ?: return
-        model.player.insert(index, listOf(song.toMusic()))
+        val (song, index, wasQueued) = queueUndoDelegate.consumeQueueRemoveUndoWithFlag() ?: return
+        model.player.insert(index, listOf(song.toMusic()), queued = wasQueued)
     }
     fun hideQueueItemUndoBar() = queueUndoDelegate.hideQueueItemUndoBar()
     fun reorderQueueItem(from: Int, to: Int) {
@@ -896,9 +917,13 @@ class PlayerViewModel(internal val model: LyraModel, private val scope: Coroutin
     }
     suspend fun exportBackup(): String = backups.export(searchHistory.value)
     suspend fun restoreBackup(content: String) {
+        restoreBackupWithReport(content)
+    }
+    suspend fun restoreBackupWithReport(content: String): BackupManager.RestoreReport {
         val report = backups.restoreWithReport(content)
         queueUndoDelegate.writeHistory(report.searchHistory)
         AppLocales.apply(context, settings.value.language)
+        return report
     }
 
     // Lyrics ------------------------------------------------------------------------------------

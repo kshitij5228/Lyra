@@ -24,6 +24,7 @@ import app.lyra.music.data.recommendations.YouTubeHomeChip
 import app.lyra.music.data.recommendations.YouTubeHomeState
 import app.lyra.music.data.recommendations.YouTubeExploreCategory
 import app.lyra.music.data.recommendations.YouTubeExploreState
+import app.lyra.music.data.HistoryExternalBackup
 import app.lyra.music.data.LOCAL_PLAYLIST_PREFIX
 import app.lyra.music.data.LocalLibrary
 import app.lyra.music.data.LocalPlaylistStore
@@ -169,7 +170,29 @@ class LyraModel(private val app: Application) : AndroidViewModel(app) {
     @Volatile private var localLibraryScanned = false
     val localPlaylistStore = LocalPlaylistStore(app, deferLoad = true)
     val listeningHistory = ListeningHistoryStore(app)
+    val historyExternalBackup = HistoryExternalBackup(app)
+    private var historyBackupSyncJob: Job? = null
     val tasteFeedback = TasteFeedbackStore(app)
+    init {
+        listeningHistory.onChanged = { scheduleHistoryExternalBackupSync() }
+    }
+
+    internal fun scheduleHistoryExternalBackupSync() {
+        if (historyExternalBackup.folderUri.value == null) return
+        historyBackupSyncJob?.cancel()
+        historyBackupSyncJob = viewModelScope.launch(Dispatchers.IO) {
+            delay(2_000L)
+            syncFullAutoBackupNow()
+        }
+    }
+
+    internal suspend fun syncFullAutoBackupNow(): Boolean {
+        val uri = historyExternalBackup.folderUri.value ?: return false
+        return runCatching {
+            val fullJson = ui.exportBackup()
+            if (fullJson.isNotBlank()) historyExternalBackup.saveSnapshot(fullJson, uri) else false
+        }.getOrDefault(false)
+    }
     val localPlaylists = localPlaylistStore.playlists
     fun refreshLocalTracks() {
         viewModelScope.launch {

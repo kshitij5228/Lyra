@@ -15,6 +15,46 @@ import androidx.core.content.ContextCompat
 import androidx.media3.common.Player
 import app.lyra.music.data.preferences.SettingsStore
 
+/** Pure decision helper for volume-zero pause and auto-resume when volume rises again. */
+internal enum class VolumeZeroAction { NONE, PAUSE, RESUME }
+
+internal class VolumeZeroPauseTracker {
+    var pausedByVolumeZero: Boolean = false
+        private set
+
+    fun onVolumeChange(
+        enabled: Boolean,
+        jamActive: Boolean,
+        sleepTimerPaused: Boolean,
+        isPlaying: Boolean,
+        playWhenReady: Boolean,
+        hasCurrentMedia: Boolean,
+        volume: Int,
+        muted: Boolean,
+    ): VolumeZeroAction {
+        if (jamActive || !enabled) return VolumeZeroAction.NONE
+        val silent = volume <= 0 || muted
+        if (silent) {
+            if (isPlaying) {
+                pausedByVolumeZero = true
+                return VolumeZeroAction.PAUSE
+            }
+            return VolumeZeroAction.NONE
+        }
+        if (pausedByVolumeZero && !sleepTimerPaused && !playWhenReady && hasCurrentMedia) {
+            pausedByVolumeZero = false
+            return VolumeZeroAction.RESUME
+        }
+        return VolumeZeroAction.NONE
+    }
+
+    fun onPlayWhenReadyChanged(playWhenReady: Boolean, noisy: Boolean) {
+        if (playWhenReady || noisy) {
+            pausedByVolumeZero = false
+        }
+    }
+}
+
 /** Playback rules driven by audio output volume and wired/Bluetooth device routing. */
 internal class PlaybackBehavior(
     private val context: Context,
@@ -24,23 +64,47 @@ internal class PlaybackBehavior(
     private val audio = context.getSystemService(AudioManager::class.java)
     private var pausedByNoisyOutput = false
     private var hasPausedInSession = false
+    private val volumeZeroTracker = VolumeZeroPauseTracker()
     private val knownSinkIds = HashSet<Int>()
+
+    private fun handleVolumeChange(volume: Int, muted: Boolean) {
+        val action = volumeZeroTracker.onVolumeChange(
+            enabled = settings.settings.value.pauseOnVolumeZero,
+            jamActive = JamPlaybackHooks.controller?.isJamActive == true,
+            sleepTimerPaused = SleepTimer.pausedByTimer,
+            isPlaying = player.isPlaying,
+            playWhenReady = player.playWhenReady,
+            hasCurrentMedia = player.currentMediaItem != null,
+            volume = volume,
+            muted = muted,
+        )
+        when (action) {
+            VolumeZeroAction.PAUSE -> player.pause()
+            VolumeZeroAction.RESUME -> {
+                pausedByNoisyOutput = false
+                hasPausedInSession = false
+                player.prepare()
+                player.play()
+            }
+            VolumeZeroAction.NONE -> Unit
+        }
+    }
 
     private val listener = object : Player.Listener {
         override fun onDeviceVolumeChanged(volume: Int, muted: Boolean) {
-            if (JamPlaybackHooks.controller?.isJamActive == true) return
-            if ((volume == 0 || muted) && settings.settings.value.pauseOnVolumeZero && player.isPlaying) {
-                player.pause()
-            }
+            handleVolumeChange(volume, muted)
         }
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            val noisy = reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY
+            volumeZeroTracker.onPlayWhenReadyChanged(playWhenReady, noisy)
             if (playWhenReady) {
                 pausedByNoisyOutput = false
                 hasPausedInSession = false
+                SleepTimer.clearPausedByTimer()
             } else {
-                hasPausedInSession = true
-                if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY) {
+                hasPausedInSession = !SleepTimer.pausedByTimer
+                if (noisy) {
                     pausedByNoisyOutput = true
                 }
             }
@@ -67,13 +131,9 @@ internal class PlaybackBehavior(
                 ACTION_VOLUME_CHANGED -> {
                     val streamType = intent.getIntExtra(EXTRA_VOLUME_STREAM_TYPE, AudioManager.STREAM_MUSIC)
                     if (streamType != AudioManager.STREAM_MUSIC) return
-                    if (JamPlaybackHooks.controller?.isJamActive == true) return
-                    if (!settings.settings.value.pauseOnVolumeZero || !player.isPlaying) return
                     val currentVol = audio?.getStreamVolume(AudioManager.STREAM_MUSIC) ?: return
                     val isMuted = audio.isStreamMute(AudioManager.STREAM_MUSIC)
-                    if (currentVol == 0 || isMuted) {
-                        player.pause()
-                    }
+                    handleVolumeChange(currentVol, isMuted)
                 }
                 AudioManager.ACTION_HEADSET_PLUG -> {
                     val state = intent.getIntExtra("state", -1)
@@ -94,6 +154,7 @@ internal class PlaybackBehavior(
     private fun tryResumeForExternalAudio() {
         if (JamPlaybackHooks.controller?.isJamActive == true) return
         if (!settings.settings.value.resumeOnHeadphones) return
+        if (SleepTimer.pausedByTimer) return
         if (player.currentMediaItem == null || player.playWhenReady) return
         if (pausedByNoisyOutput || hasPausedInSession) {
             pausedByNoisyOutput = false

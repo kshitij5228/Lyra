@@ -69,8 +69,8 @@ data class AppSettings(
     val lyricsProviders: String = app.lyra.music.data.lyrics.LyricsProvider.entries.joinToString(",") { it.key },
     val defaultTab: String = TAB_HOME,
     val keepPlayingInBackground: Boolean = true,
-    val pauseOnVolumeZero: Boolean = false,
-    val resumeOnHeadphones: Boolean = false,
+    val pauseOnVolumeZero: Boolean = true,
+    val resumeOnHeadphones: Boolean = true,
     val persistentShuffle: Boolean = false,
     val showQueueHistory: Boolean = true,
     val audioCacheLimitMb: Int = 4096,
@@ -99,7 +99,7 @@ data class AppSettings(
     val homeDialLocalFiles: Boolean = false,
     /** Whether the Artists in Rotation dial section appears on Listen. */
     val homeArtistDialEnabled: Boolean = true,
-    /** Legacy compatibility: lucky radio tile toggle (unused in LYRA Listen). */
+    /** Whether the Surprise action button is shown on the Listen hero card. */
     val homeLuckyTileEnabled: Boolean = true,
     /** Legacy compatibility: speed dial labels toggle (unused in LYRA Listen). */
     val homeDialLabels: Boolean = true,
@@ -118,7 +118,7 @@ data class AppSettings(
     val playlistActions: String = "",
     /** What swiping a track row does, as [app.lyra.music.ui.components.TrackSwipeAction] keys. */
     val swipeRight: String = "queue",
-    val swipeLeft: String = "none",
+    val swipeLeft: String = "next",
     /** [app.lyra.music.data.AudioQuality] keys for streaming on Wi-Fi, on mobile data, and for downloads. */
     val streamingQualityWifi: String = "lossless",
     val streamingQualityMobile: String = "high",

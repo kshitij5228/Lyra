@@ -63,6 +63,11 @@ class MidnightSessionController(
                 isThemeActive = false,
                 exitedManuallyThisWindow = false,
             )
+        } else if (!state.showIntro && !state.isThemeActive && !state.exitedManuallyThisWindow && !state.welcomeShownThisLaunch) {
+            state = state.copy(
+                showIntro = true,
+                welcomeShownThisLaunch = true,
+            )
         }
     }
 }

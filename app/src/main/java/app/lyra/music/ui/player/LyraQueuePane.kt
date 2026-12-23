@@ -452,13 +452,16 @@ internal fun LyraQueuePane(
                                             },
                                             onDragStopped = {
                                                 val startIdx = dragStartQueueIndex
-                                                val endIdx = (currentIndex + 1) + (
-                                                    localReorderPreview?.indexOfFirst { it.uniqueKey == entry.uniqueKey } ?: localIdx
-                                                )
+                                                val targetOffset = localReorderPreview
+                                                    ?.indexOfFirst { it.uniqueKey == entry.uniqueKey }
+                                                    ?.takeIf { it >= 0 }
                                                 dragStartQueueIndex = null
                                                 localReorderPreview = null
-                                                if (startIdx != null && startIdx != endIdx && endIdx in queue.indices) {
-                                                    playbackFacade.reorderQueueItem(startIdx, endIdx)
+                                                if (startIdx != null && targetOffset != null) {
+                                                    val endIdx = (currentIndex + 1) + targetOffset
+                                                    if (startIdx != endIdx && endIdx in queue.indices) {
+                                                        playbackFacade.reorderQueueItem(startIdx, endIdx)
+                                                    }
                                                 }
                                             },
                                         )
@@ -489,7 +492,7 @@ internal fun LyraQueuePane(
                                             playbackFacade.reorderQueueItem(entry.queueIndex, entry.queueIndex + 1)
                                         }
                                     },
-                                    onRemove = { playbackFacade.removeSongFromQueue(entry.song.id) },
+                                    onRemove = { playbackFacade.removeSongFromQueueAt(entry.queueIndex, entry.song.id) },
                                     onSongOptions = { onOpenSongOptions(entry.song) },
                                 )
                             }

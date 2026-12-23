@@ -674,6 +674,7 @@ class LyraPlaybackService : MediaSessionService() {
                             kotlinx.coroutines.delay(SLEEP_FADE_STEP_MS)
                         }
                     }
+                    SleepTimer.markPausedByTimer()
                     player.pause()
                 } finally {
                     player.volume = volume
@@ -693,7 +694,10 @@ class LyraPlaybackService : MediaSessionService() {
             }
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
                 if (!playWhenReady && SleepTimer.songsLeft.value == 1 &&
-                    reason == androidx.media3.common.Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) SleepTimer.cancel()
+                    reason == androidx.media3.common.Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) {
+                    SleepTimer.markPausedByTimer()
+                    SleepTimer.cancel()
+                }
             }
             override fun onPlaybackStateChanged(playbackState: Int) {
                 // The queue ran out first: nothing is left to pause.
@@ -723,6 +727,7 @@ class LyraPlaybackService : MediaSessionService() {
         recovery?.close(); recovery = null
         upgrader?.close(); upgrader = null
         effectsScope.cancel()
+        SleepTimer.cancel()
         AudioPipeline.reset()
         JamPlaybackHooks.directControl = null
         mediaSession?.run {
